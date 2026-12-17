@@ -1,20 +1,38 @@
 import torch
 
-x=torch.tensor(2.0)
+x = torch.tensor(2.0)
 actual = torch.tensor(10.0)
 
-w=torch.tensor(3.0, requires_grad=True)
+w = torch.tensor(3.0, requires_grad=True)
 
-# Forward propogation
-prediction = x * w
+learning_rate = 0.1
+epochs = 10
 
-# Loss calculation
-loss = (prediction - actual) ** 2
+for epoch in range(epochs):
 
-# Backward propagation
-loss.backward()
+    #forwrard propagation
+    prediction = x * w
 
-print("Weight:", w.item())
-print("Prediction:", prediction.item())
-print("Loss:", loss.item())
-print("Gradient:", w.grad.item())
+    #loss calculation
+    loss=(prediction-actual)**2
+
+    #back propogation
+    loss.backward()
+
+    #update wieight
+    with torch.no_grad():
+        w -= learning_rate * w.grad
+
+    #recent gradients
+    w.grad.zero_()
+
+    print(
+        f"Epoch {epoch + 1} | "
+        f"Weight: {w.item():.6f} | "
+        f"Loss: {loss.item():.6f}"
+    )
+
+
+print("\nTraining complete!")
+print("Final weight:", w.item())
+print("Final prediction:", (x * w).item())
